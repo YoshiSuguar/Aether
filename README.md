@@ -183,3 +183,39 @@ If Aether has been useful to you, consider supporting its development:
 ## License
 
 See the LICENSE file for licensing information.
+
+
+## Feature Flags
+
+Gradually roll out new features with LaunchDarkly-style flags.
+
+### Define a flag
+```java
+@Component
+public class FeatureFlags {
+    @Value("${repo.feature.new-ui:false}")
+    public boolean NEW_UI;
+
+    @Value("${repo.feature.bulk-import:false}")
+    public boolean BULK_IMPORT;
+}
+```
+
+### Use it
+```java
+if (featureFlags.NEW_UI) {
+    return newModernController().getDashboard(userId);
+} else {
+    return legacyController().getDashboard(userId);
+}
+```
+
+### Rollout strategy
+| Phase | Flag | Audience |
+|-------|------|----------|
+| Internal testing | on | Dev/staging only |
+| Alpha | on | 1% of users |
+| Beta | on | 10% of users |
+| GA | always on | Everyone (clean up flag!) |
+
+**Clean up flags after 2 releases** — they are technical debt.
